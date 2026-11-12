@@ -27,7 +27,28 @@ var_list ::
 
 type_specifier ::
     boolean
-  | identifier ( expr_list )
+  | module_type_specifier
+
+module_type_specifier ::
+| identifier ( expr_list )
+
+expr_list ::
+    expr
+  | expr_list , expr
+
+expr ::
+    boolean_constant
+  | complex_identifier
+  | expr & expr
+  | expr xor expr
+
+complex_identifier ::
+    identifier
+  | complex_identifier . identifier
+
+-- Primitive Terminals (Abstracted)
+boolean_constant :: TRUE | FALSE
+-- identifier :: <any valid string token provided by the lexer>
 
 define_list ::
     identifier := expr ;
@@ -46,22 +67,3 @@ ctl_expr ::
     expr
   | AG ctl_expr
   | AF ctl_expr
-
--- Expressions
-expr_list ::
-    expr
-  | expr_list , expr
-
-expr ::
-    boolean_constant
-  | complex_identifier
-  | expr & expr
-  | expr xor expr
-
-complex_identifier ::
-    identifier
-  | complex_identifier . identifier
-
--- Primitive Terminals (Abstracted)
-boolean_constant :: TRUE | FALSE
--- identifier :: <any valid string token provided by the lexer>
