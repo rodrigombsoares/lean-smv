@@ -1,0 +1,10 @@
+name = "smv"
+version = "0.1.0"
+defaultTargets = ["smv"]
+
+[[lean_lib]]
+name = "Smv"
+
+[[lean_exe]]
+name = "smv"
+root = "Main"
