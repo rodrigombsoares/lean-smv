@@ -28,8 +28,8 @@ structure Define where
   value : Expression
 
 inductive Assign where
-  | init (cid : ComplexIdentifier) (value : Expression) : Assign
-  | next (cid : ComplexIdentifier) (value : Expression) : Assign
+  | init (cid : ComplexIdentifier) (exp : Expression) : Assign
+  | next (cid : ComplexIdentifier) (exp : Expression) : Assign
 
 inductive CtlExp where
   | ctlExp (e : Expression) : CtlExp
@@ -42,12 +42,10 @@ inductive ModuleElement where
   | asgs (asgs : List Assign) : ModuleElement
   | spec (specs : CtlExp) : ModuleElement
 
-abbrev ModuleBody := List ModuleElement
-
 structure SmvModule where
   id : Identifier
   params : List Identifier
-  body : ModuleBody
+  body : List ModuleElement
 
 structure Program where
   modules : List SmvModule
