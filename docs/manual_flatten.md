@@ -1,0 +1,108 @@
+- Program
+    - SmvModule {id: "main", params: [], body}
+        -- ======================== bit0 (carry_in := TRUE) ========================
+        - ModuleElement.vars ([]Var)
+            - Var {identifier: "bit0.value", type}
+                - TypeSpecifier.bool
+        - ModuleElement.asgs ([]Assign)
+            - Assign.init
+                - ComplexIdentifier.complex
+                    - ComplexIdentifier.simple ("bit0")
+                    - Identifier ("value")
+                - Expression.bool (false)
+            - Assign.next
+                - ComplexIdentifier.complex
+                    - ComplexIdentifier.simple ("bit0")
+                    - Identifier ("value")
+                - Expression.xor
+                    - Expression.complexIdentifier
+                        - ComplexIdentifier.complex
+                            - ComplexIdentifier.simple ("bit0")
+                            - Identifier ("value")
+                    - Expression.bool (true)
+        - ModuleElement.defs ([]Define)
+            - Define {identifier: "bit0.carry_out", value}
+                - Expression.and
+                    - Expression.complexIdentifier
+                        - ComplexIdentifier.complex
+                            - ComplexIdentifier.simple ("bit0")
+                            - Identifier ("value")
+                    - Expression.bool (true)
+        -- ==================== bit1 (carry_in := bit0.carry_out) ====================
+        - ModuleElement.vars ([]Var)
+            - Var {identifier: "bit1.value", type}
+                - TypeSpecifier.bool
+        - ModuleElement.asgs ([]Assign)
+            - Assign.init
+                - ComplexIdentifier.complex
+                    - ComplexIdentifier.simple ("bit1")
+                    - Identifier ("value")
+                - Expression.bool (false)
+            - Assign.next
+                - ComplexIdentifier.complex
+                    - ComplexIdentifier.simple ("bit1")
+                    - Identifier ("value")
+                - Expression.xor
+                    - Expression.complexIdentifier
+                        - ComplexIdentifier.complex
+                            - ComplexIdentifier.simple ("bit1")
+                            - Identifier ("value")
+                    - Expression.complexIdentifier
+                        - ComplexIdentifier.complex
+                            - ComplexIdentifier.simple ("bit0")
+                            - Identifier ("carry_out")
+        - ModuleElement.defs ([]Define)
+            - Define {identifier: "bit1.carry_out", value}
+                - Expression.and
+                    - Expression.complexIdentifier
+                        - ComplexIdentifier.complex
+                            - ComplexIdentifier.simple ("bit1")
+                            - Identifier ("value")
+                    - Expression.complexIdentifier
+                        - ComplexIdentifier.complex
+                            - ComplexIdentifier.simple ("bit0")
+                            - Identifier ("carry_out")
+
+        -- ==================== bit2 (carry_in := bit1.carry_out) ====================
+        - ModuleElement.vars ([]Var)
+            - Var {identifier: "bit2.value", type}
+                - TypeSpecifier.bool
+        - ModuleElement.asgs ([]Assign)
+            - Assign.init
+                - ComplexIdentifier.complex
+                    - ComplexIdentifier.simple ("bit2")
+                    - Identifier ("value")
+                - Expression.bool (false)
+            - Assign.next
+                - ComplexIdentifier.complex
+                    - ComplexIdentifier.simple ("bit2")
+                    - Identifier ("value")
+                - Expression.xor
+                    - Expression.complexIdentifier
+                        - ComplexIdentifier.complex
+                            - ComplexIdentifier.simple ("bit2")
+                            - Identifier ("value")
+                    - Expression.complexIdentifier
+                        - ComplexIdentifier.complex
+                            - ComplexIdentifier.simple ("bit1")
+                            - Identifier ("carry_out")
+        - ModuleElement.defs ([]Define)
+            - Define {identifier: "bit2.carry_out", value}
+                - Expression.and
+                    - Expression.complexIdentifier
+                        - ComplexIdentifier.complex
+                            - ComplexIdentifier.simple ("bit2")
+                            - Identifier ("value")
+                    - Expression.complexIdentifier
+                        - ComplexIdentifier.complex
+                            - ComplexIdentifier.simple ("bit1")
+                            - Identifier ("carry_out")
+        -- ================================= SPEC =================================
+        - ModuleElement.spec
+            - CtlExp.agExp
+                - CtlExp.afExp
+                    - CtlExp.ctlExp
+                        - Expression.complexIdentifier
+                            - ComplexIdentifier.complex
+                                - ComplexIdentifier.simple ("bit2")
+                                - Identifier ("carry_out")

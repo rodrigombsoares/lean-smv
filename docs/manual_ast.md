@@ -1,0 +1,51 @@
+- Program
+    - SmvModule {id: "main", params: [], body}
+        - ModuleElement.vars ([]Var)
+            - Var {identifier: "bit0", type}
+                - TypeSpecifier.moduleType
+                    - ModuleTypeSpecifier {id: "counter_cell", exps}
+                        - Expression.bool (true)
+            - Var {identifier: "bit1", type}
+                - TypeSpecifier.moduleType
+                    - ModuleTypeSpecifier {id: "counter_cell", exps}
+                        - Expression.complexIdentifier
+                            - ComplexIdentifier.complex
+                                - ComplexIdentifier.simple ("bit0")
+                                - Identifier ("carry_out")
+            - Var {identifier: "bit2", type}
+                - TypeSpecifier.moduleType
+                    - ModuleTypeSpecifier {id: "counter_cell", exps}
+                        - Expression.complexIdentifier
+                            - ComplexIdentifier.complex
+                                - ComplexIdentifier.simple ("bit1")
+                                - Identifier ("carry_out")
+        - ModuleElement.spec
+            - CtlExp.agExp
+                - CtlExp.afExp
+                    - CtlExp.ctlExp
+                        - Expression.complexIdentifier
+                            - ComplexIdentifier.complex
+                                - ComplexIdentifier.simple ("bit2")
+                                - Identifier ("carry_out")
+    - SmvModule {id: "counter_cell", params: ["carry_in"], body}
+        - ModuleElement.vars ([]Var)
+            - Var {identifier: "value", type}
+                - TypeSpecifier.bool
+        - ModuleElement.asgs ([]Assign)
+            - Assign.init
+                - ComplexIdentifier.simple ("value")
+                - Expression.bool (false)
+            - Assign.next
+                - ComplexIdentifier.simple ("value")
+                - Expression.xor
+                    - Expression.complexIdentifier
+                        - ComplexIdentifier.simple ("value")
+                    - Expression.complexIdentifier
+                        - ComplexIdentifier.simple ("carry_in")
+        - ModuleElement.defs ([]Define)
+            - Define {identifier: "carry_out", value}
+                - Expression.and
+                    - Expression.complexIdentifier
+                        - ComplexIdentifier.simple ("value")
+                    - Expression.complexIdentifier
+                        - ComplexIdentifier.simple ("carry_in")
