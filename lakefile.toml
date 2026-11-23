@@ -5,6 +5,9 @@ defaultTargets = ["smv"]
 [[lean_lib]]
 name = "Smv"
 
+[[lean_lib]]
+name = "Test"
+
 [[lean_exe]]
 name = "smv"
 root = "Main"

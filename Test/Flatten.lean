@@ -5,8 +5,8 @@ import Smv.Ast
 import Smv.Flatten
 
 -- Tiny shorthands to keep test ASTs readable
-private def sId (name : String) : ComplexIdentifier := .simple name
-private def dot (a b : String) : ComplexIdentifier := .complex (.simple a) b
+def sId (name : String) : ComplexIdentifier := .simple name
+def dot (a b : String) : ComplexIdentifier := .complex (.simple a) b
 
 def threeBitCounter : Program := {
   modules := [
@@ -41,7 +41,7 @@ def threeBitCounter : Program := {
   ]
 }
 
-private def expectedBit (bitName : String) (carryIn : Expression) : List ModuleElement := [
+def expectedBit (bitName : String) (carryIn : Expression) : List ModuleElement := [
   .vars [
     { identifier := dot bitName "value", type := .bool }
   ],
@@ -68,5 +68,5 @@ def expectedFlattened : Program := {
 
 #eval flattenProgram threeBitCounter
 #guard flattenProgram threeBitCounter == expectedFlattened
-example : flattenProgram threeBitCounter = expectedFlattened := by
+theorem threeBitCounter_flat : flattenProgram threeBitCounter = expectedFlattened := by
   decide
