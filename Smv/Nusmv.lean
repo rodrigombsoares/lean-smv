@@ -1,5 +1,6 @@
 import Smv.Kripke
 import Smv.Ast
+import Smv.Flatten
 
 def evalComplexIdentifier (cid : ComplexIdentifier) : String :=
   match cid with
@@ -19,8 +20,8 @@ def evalExpression (e : Expression) (state : State) : Prop :=
 
 def evalVar (ks : KripkeStructure) (v : Var) : KripkeStructure :=
   match v.type with
-  | .bool => { ks with variables := (ks.variables ++ [v.identifier]) }
-  | .moduleType (m : ModuleTypeSpecifier) => ks
+  | .bool => { ks with variables := (ks.variables ++ [evalComplexIdentifier v.identifier]) }
+  | .moduleType (_ : ModuleTypeSpecifier) => ks -- there should be no module types left
 
 def evalDefine (ks : KripkeStructure) (d : Define) : KripkeStructure :=
   { ks with invariant := fun state => (ks.invariant state) ∧ (evalExpression d.value state) }
@@ -47,4 +48,5 @@ def evalModule (ks : KripkeStructure) (m : SmvModule) : KripkeStructure :=
   m.body.foldl evalModuleElement ks
 
 def evalNusmv (p : Program) : KripkeStructure :=
-  p.modules.foldl evalModule KripkeStructure.empty
+  let flattenedP := flattenProgram p
+  flattenedP.modules.foldl evalModule KripkeStructure.empty
