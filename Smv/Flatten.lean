@@ -10,21 +10,42 @@ def prefixComplexId (preCid : ComplexIdentifier) (cid : ComplexIdentifier) : Com
   | .simple id => .complex preCid id
   | .complex baseCid id => .complex (prefixComplexId preCid baseCid) id
 
-def prefixIdentifiers (e : ModuleElement) (varId : ComplexIdentifier) : ModuleElement :=
+def rewriteExpr (preCid : ComplexIdentifier) (paramEnv : ParamEnv) (e : Expression) : Expression :=
   match e with
-  | .vars vars => .vars (vars.map (fun v => {v with identifier := prefixComplexId varId v.identifier}))
-  | .defs defs => .defs (defs.map (fun d => {d with identifier := prefixComplexId varId d.identifier}))
-  | .asgs asgs => .asgs (asgs.map (fun a =>
-      match a with
-      | .init cid exp => .init (prefixComplexId varId cid) exp
-      | .next cid exp => .next (prefixComplexId varId cid) exp
-    ))
+  | .bool b => .bool b
+  | .complexIdentifier (.simple id) =>
+      match paramEnv.lookup id with
+      | some argExp => argExp
+      | none => .complexIdentifier (prefixComplexId preCid (.simple id))
+  | .complexIdentifier cid =>
+      .complexIdentifier (prefixComplexId preCid cid)
+  | .and e1 e2 => .and (rewriteExpr preCid paramEnv e1) (rewriteExpr preCid paramEnv e2)
+  | .or e1 e2  => .or  (rewriteExpr preCid paramEnv e1) (rewriteExpr preCid paramEnv e2)
+  | .xor e1 e2 => .xor (rewriteExpr preCid paramEnv e1) (rewriteExpr preCid paramEnv e2)
+
+def prefixIdentifiers (e : ModuleElement) (preCid : ComplexIdentifier) (paramEnv : ParamEnv) : ModuleElement :=
+  match e with
+  | .vars vars =>
+      .vars (vars.map (fun v => { v with identifier := prefixComplexId preCid v.identifier }))
+  | .defs defs =>
+      .defs (defs.map (fun d => {
+        identifier := prefixComplexId preCid d.identifier,
+        value := rewriteExpr preCid paramEnv d.value
+      }))
+  | .asgs asgs =>
+      .asgs (asgs.map (fun a =>
+        match a with
+        | .init cid exp => .init (prefixComplexId preCid cid) (rewriteExpr preCid paramEnv exp)
+        | .next cid exp => .next (prefixComplexId preCid cid) (rewriteExpr preCid paramEnv exp)
+      ))
   | .spec s => .spec s
 
-def replaceModule (p: Program) (varId : ComplexIdentifier) (m : ModuleTypeSpecifier) : List ModuleElement :=
-  let varMod := findModule p.modules m.id
+def replaceModule (p: Program) (varId : ComplexIdentifier) (mt : ModuleTypeSpecifier) : List ModuleElement :=
+  let varMod := findModule p.modules mt.id
   match varMod with
-  | some m => m.body.map (fun e => prefixIdentifiers e varId)
+  | some m =>
+    let paramEnv := m.params.zip mt.exps
+    m.body.map (fun e => prefixIdentifiers e varId paramEnv)
   | none => []
 
 def flattenVar (p : Program) (v : Var) : List ModuleElement :=
