@@ -20,11 +20,11 @@ inductive TypeSpecifier where
   | moduleType (m : ModuleTypeSpecifier) : TypeSpecifier
 
 structure Var where
-  identifier : Identifier
+  identifier : ComplexIdentifier
   type : TypeSpecifier
 
 structure Define where
-  identifier : Identifier
+  identifier : ComplexIdentifier
   value : Expression
 
 inductive Assign where
