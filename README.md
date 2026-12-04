@@ -1,13 +1,19 @@
 # smv
 
+A formally verified NuSMV counterexample trace checker written in Lean 4. Because NuSMV is implemented in C and applies complex optimizations, this project provides an independent, mathematically certified kernel that checks whether a reported counterexample trace is genuinely valid under NuSMV's formal semantics.
+
 ## The pipeline
-1. Formalize a subset of NuSMV language by defining an AST and a eval function which converts it into a Kripke structure
-2. Formalize SMVX, which is an extension of NuSMV to accept lists, with a evalSmvx to convert it into a Kripke structure
-3. Define the transpiler which converts SMVX AST into NuSMV AST
-4. Prove semantics preservation of the parser ie: `evalSmvx(smvx_code) = eval(transpile(smvx_code))`
+1. **Formalize NuSMV Syntax & Semantics (`Prop`)**: Define an AST and module flattener for a core subset of NuSMV, and map programs to a mathematical `KripkeStructure` (`Nusmv.semantics`).
+2. **Define Counterexample Validity (`Prop`)**: Specify the mathematical rules (`ValidCounterexample`) requiring a trace to satisfy a model's initial states, invariants, and transitions while falsifying its specification.
+3. **Implement Executable Checker (`Bool`)**: Compile the flattened AST into a runnable Finite State Machine (`Nusmv.buildFSM`) and implement a computable trace validator (`checkTrace`).
+4. **Prove Soundness**: Prove that for any program and trace, if the executable `Bool` checker accepts the trace, it mathematically satisfies `ValidCounterexample` under the `Prop` semantics:
+   ```lean
+   theorem checkTrace_sound (p : Program) (tr : Trace) :
+       checkTrace p tr = true → ValidCounterexample (Nusmv.semantics p) tr
+   ```
 
 ## NuSMV formalization
-This repo formalizes a subset of NuSMV language, with a grammar that accepts this sample code
+This repo formalizes a synchronous, boolean subset of the NuSMV language (supporting parameterized module instantiations, `VAR`, `DEFINE`, `ASSIGN` with `init`/`next`, and `SPEC`), accepting models such as:
 
 ```nusmv
 MODULE main
@@ -27,26 +33,3 @@ ASSIGN
 DEFINE
   carry_out := value & carry_in;
 ```
-
-## SMVX formalization
-We'll then define a syntax tree for smvx (NuSMV extension with lists) to parse a program like
-
-```smvx
-MODULE main
-VAR
-  bits : [counter_cell(TRUE)];
-  bits.append(counter_cell(bits[0].carry_out));
-  bits.append(counter_cell(bits[1].carry_out));
-SPEC
-  AG AF bit2.carry_out
-
-MODULE counter_cell(carry_in)
-VAR
-  value : boolean;
-ASSIGN
-  init(value) := FALSE;
-  next(value) := value xor carry_in;
-DEFINE
-  carry_out := value & carry_in;
-```
-

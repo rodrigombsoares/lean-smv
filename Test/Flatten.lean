@@ -1,7 +1,7 @@
 /-
   Test file generate by AI using the 3-bit counter example
 -/
-import Smv.Ast
+import Smv.Types.Ast
 import Smv.Flatten
 
 -- Tiny shorthands to keep test ASTs readable

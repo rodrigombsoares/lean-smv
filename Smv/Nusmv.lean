@@ -1,13 +1,9 @@
 import Smv.Types.Ast
 import Smv.Types.Kripke
 import Smv.Flatten
+import Smv.Ast
 
 namespace Nusmv
-
-def evalComplexIdentifier (cid : ComplexIdentifier) : String :=
-  match cid with
-  | .simple name => name
-  | .complex cid sid => s!"{evalComplexIdentifier cid}.{sid}"
 
 def evalExpression (e : Expression) (state : State) : Prop :=
   match e with
