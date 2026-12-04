@@ -1,4 +1,4 @@
-abbrev State := String → Bool
+import Smv.Types.Shared
 
 structure KripkeStructure where
   variables : List String

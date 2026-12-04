@@ -1,6 +1,8 @@
-import Smv.Kripke
-import Smv.Ast
+import Smv.Types.Ast
+import Smv.Types.Kripke
 import Smv.Flatten
+
+namespace Nusmv
 
 def evalComplexIdentifier (cid : ComplexIdentifier) : String :=
   match cid with
@@ -47,6 +49,8 @@ def evalModuleElement (ks : KripkeStructure) (me : ModuleElement) : KripkeStruct
 def evalModule (ks : KripkeStructure) (m : SmvModule) : KripkeStructure :=
   m.body.foldl evalModuleElement ks
 
-def evalNusmv (p : Program) : KripkeStructure :=
+protected def semantics (p : Program) : KripkeStructure :=
   let flattenedP := flattenProgram p
   flattenedP.modules.foldl evalModule KripkeStructure.empty
+
+end Nusmv

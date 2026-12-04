@@ -1,4 +1,4 @@
-import Smv.Ast
+import Smv.Types.Ast
 
 abbrev ParamEnv := List (Identifier × Expression)
 

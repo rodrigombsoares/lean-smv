@@ -1,7 +1,9 @@
 import Test.Flatten
 import Smv.Nusmv
 
-def ks := evalNusmv threeBitCounter
+open Nusmv
+
+def ks := Nusmv.semantics threeBitCounter
 def mkState (b2 b1 b0 : Bool): State
   | "bit0.value" => b0
   | "bit1.value" => b1
@@ -29,16 +31,17 @@ example : ¬ ks.initial (mkState true false false) := by
 
 -- Check 110 cannot be an initial state using simp
 example : ¬ ks.initial (mkState true true false) := by
-  simp [ks, evalNusmv, threeBitCounter_flat, expectedFlattened,
+  simp [ks, Nusmv.semantics, threeBitCounter_flat, expectedFlattened,
     expectedBit, dot, KripkeStructure.empty, evalModule, evalModuleElement,
     evalAssign, evalDefine, evalVar, evalComplexIdentifier, evalExpression
   ]
   trivial
 
 -- Create a tactic based on that simp
+-- TODO: this should be moved to Smv/Nusmv.lean where these functions live
 macro "check_ks" : tactic =>
   `(tactic| (
-    simp [ks, evalNusmv, threeBitCounter_flat, expectedFlattened,
+    simp [ks, Nusmv.semantics, threeBitCounter_flat, expectedFlattened,
     expectedBit, dot, KripkeStructure.empty, evalModule, evalModuleElement,
     evalAssign, evalDefine, evalVar, evalComplexIdentifier, evalExpression]
     trivial
@@ -56,4 +59,7 @@ example : ¬ ks.transition (mkState false false false) (mkState false true false
   check_ks
 
 example : ks.transition (mkState false false true) (mkState false true false) := by
+  check_ks
+
+example : ¬ ks.transition (mkState false true true) (mkState false true false) := by
   check_ks
