@@ -33,3 +33,64 @@ ASSIGN
 DEFINE
   carry_out := value & carry_in;
 ```
+
+Trace
+```
+Trace Type: Counterexample 
+  -> State: 1.1 <-
+    bit0.value = FALSE
+    bit1.value = FALSE
+    bit2.value = FALSE
+    bit0.carry_out = FALSE
+    bit1.carry_out = FALSE
+    bit2.carry_out = FALSE
+  -> State: 1.2 <-
+    bit0.value = TRUE
+    bit1.value = FALSE
+    bit2.value = FALSE
+    bit0.carry_out = TRUE
+    bit1.carry_out = FALSE
+    bit2.carry_out = FALSE
+  -> State: 1.3 <-
+    bit0.value = FALSE
+    bit1.value = TRUE
+    bit2.value = FALSE
+    bit0.carry_out = FALSE
+    bit1.carry_out = FALSE
+    bit2.carry_out = FALSE
+  -> State: 1.4 <-
+    bit0.value = TRUE
+    bit1.value = TRUE
+    bit2.value = FALSE
+    bit0.carry_out = TRUE
+    bit1.carry_out = TRUE
+    bit2.carry_out = FALSE
+  -> State: 1.5 <-
+    bit0.value = FALSE
+    bit1.value = FALSE
+    bit2.value = TRUE
+    bit0.carry_out = FALSE
+    bit1.carry_out = FALSE
+    bit2.carry_out = FALSE
+  -> State: 1.6 <-
+    bit0.value = TRUE
+    bit1.value = FALSE
+    bit2.value = TRUE
+    bit0.carry_out = TRUE
+    bit1.carry_out = FALSE
+    bit2.carry_out = FALSE
+  -> State: 1.7 <-
+    bit0.value = FALSE
+    bit1.value = TRUE
+    bit2.value = TRUE
+    bit0.carry_out = FALSE
+    bit1.carry_out = FALSE
+    bit2.carry_out = FALSE
+  -> State: 1.8 <-
+    bit0.value = TRUE
+    bit1.value = TRUE
+    bit2.value = TRUE
+    bit0.carry_out = TRUE
+    bit1.carry_out = TRUE
+    bit2.carry_out = TRUE
+```

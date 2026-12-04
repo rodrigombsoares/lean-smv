@@ -46,7 +46,7 @@ def evalModuleElement (fsm : FSM) (me : ModuleElement) : FSM :=
 def evalModule (fsm : FSM) (m : SmvModule) : FSM :=
   m.body.foldl evalModuleElement fsm
 
-def buildFSM (p : Program) : FSM :=
+def build (p : Program) : FSM :=
   let flattenedP := flattenProgram p
   flattenedP.modules.foldl evalModule FSM.empty
 
