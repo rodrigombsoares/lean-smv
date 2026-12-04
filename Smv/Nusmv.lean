@@ -22,7 +22,8 @@ def evalVar (ks : KripkeStructure) (v : Var) : KripkeStructure :=
   | .moduleType (_ : ModuleTypeSpecifier) => ks -- there should be no module types left
 
 def evalDefine (ks : KripkeStructure) (d : Define) : KripkeStructure :=
-  { ks with invariant := fun state => (ks.invariant state) ∧ (evalExpression d.value state) }
+  let varname := evalComplexIdentifier d.identifier
+  { ks with invariant := fun state => (ks.invariant state) ∧ (state varname = evalExpression d.value state) }
 
 def evalAssign (ks : KripkeStructure) (a : Assign) : KripkeStructure :=
   match a with

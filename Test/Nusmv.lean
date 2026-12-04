@@ -4,6 +4,17 @@ import Smv.Nusmv
 open Nusmv
 
 def ks := Nusmv.semantics threeBitCounter
+
+-- Create a tactic based on that simp
+-- TODO: this should be moved to Smv/Nusmv.lean where these functions live
+macro "check_ks" : tactic =>
+  `(tactic| (
+    simp [ks, Nusmv.semantics, threeBitCounter_flat, expectedFlattened,
+    expectedBit, dot, KripkeStructure.empty, evalModule, evalModuleElement,
+    evalAssign, evalDefine, evalVar, evalComplexIdentifier, evalExpression]
+    trivial
+  ))
+
 def mkState (b2 b1 b0 : Bool): State
   | "bit0.value" => b0
   | "bit1.value" => b1
@@ -12,6 +23,9 @@ def mkState (b2 b1 b0 : Bool): State
   | "bit1.carry_out" => b0 && b1
   | "bit2.carry_out" => b2 && b1 && b0
   | _ => false
+
+example (b2 b1 b0 : Bool) : ks.invariant (mkState b2 b1 b0) := by
+  cases b2 <;> cases b1 <;> cases b0 <;> check_ks
 
 -- Easy guard
 #guard ks.variables = ["bit0.value", "bit1.value", "bit2.value"]
@@ -37,15 +51,8 @@ example : ¬ ks.initial (mkState true true false) := by
   ]
   trivial
 
--- Create a tactic based on that simp
--- TODO: this should be moved to Smv/Nusmv.lean where these functions live
-macro "check_ks" : tactic =>
-  `(tactic| (
-    simp [ks, Nusmv.semantics, threeBitCounter_flat, expectedFlattened,
-    expectedBit, dot, KripkeStructure.empty, evalModule, evalModuleElement,
-    evalAssign, evalDefine, evalVar, evalComplexIdentifier, evalExpression]
-    trivial
-  ))
+example : ks.invariant (mkState false false false) := by
+  check_ks
 
 -- Use it to check initial states
 example : ¬ ks.initial (mkState true true true) := by
