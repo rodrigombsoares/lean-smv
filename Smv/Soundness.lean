@@ -153,9 +153,9 @@ theorem checkTransition_sound (p : Program) (trace : Trace) :
         . exact ih h_rest
 
 theorem checkTrace_sound (p : Program) (trace : Trace) :
-  checkTrace (FSM.build p) trace = true → ValidCounterexample (Nusmv.semantics p) trace := by
+  checkTrace (FSM.build p) trace = true → ValidTrace (Nusmv.semantics p) trace := by
   intro h
-  unfold ValidCounterexample
+  unfold ValidTrace
   cases trace with
   | nil =>
     unfold checkTrace at h
