@@ -23,6 +23,12 @@ def rewriteExpr (preCid : ComplexIdentifier) (paramEnv : ParamEnv) (e : Expressi
   | .or e1 e2  => .or  (rewriteExpr preCid paramEnv e1) (rewriteExpr preCid paramEnv e2)
   | .xor e1 e2 => .xor (rewriteExpr preCid paramEnv e1) (rewriteExpr preCid paramEnv e2)
 
+def rewriteCtlExp (preCid : ComplexIdentifier) (paramEnv : ParamEnv) (c : CtlExp) : CtlExp :=
+  match c with
+  | .ctlExp e => .ctlExp (rewriteExpr preCid paramEnv e)
+  | .agExp c' => .agExp (rewriteCtlExp preCid paramEnv c')
+  | .afExp c' => .afExp (rewriteCtlExp preCid paramEnv c')
+
 def prefixIdentifiers (e : ModuleElement) (preCid : ComplexIdentifier) (paramEnv : ParamEnv) : ModuleElement :=
   match e with
   | .vars vars =>
@@ -38,7 +44,7 @@ def prefixIdentifiers (e : ModuleElement) (preCid : ComplexIdentifier) (paramEnv
         | .init cid exp => .init (prefixComplexId preCid cid) (rewriteExpr preCid paramEnv exp)
         | .next cid exp => .next (prefixComplexId preCid cid) (rewriteExpr preCid paramEnv exp)
       ))
-  | .spec s => .spec s
+  | .spec s => .spec (rewriteCtlExp preCid paramEnv s)
 
 def replaceModule (p: Program) (varId : ComplexIdentifier) (mt : ModuleTypeSpecifier) : List ModuleElement :=
   let varMod := findModule p.modules mt.id
