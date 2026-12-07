@@ -92,9 +92,36 @@ theorem initial_sound (p : Program) (s : State) :
     intro m ml fsm ks
     apply evalModule_initial_sound
 
+theorem invariant_sound (p : Program) (s : State) :
+  (FSM.build p).invariant s = true → (Nusmv.semantics p).invariant s := by
+  sorry
+
+theorem transition_sound (p : Program) (s s' : State) :
+  (FSM.build p).transition s s' = true → (Nusmv.semantics p).transition s s' := by
+  sorry
+
 theorem checkTransition_sound (p : Program) (trace : Trace) :
   checkTransition (FSM.build p) trace = true → ValidTransition (Nusmv.semantics p) trace := by
-  sorry
+  induction trace with
+  | nil => -- simp also closes
+    dsimp [checkTransition, ValidTransition]
+    intro h
+    contradiction
+  | cons hd t ih =>
+    cases t with
+    | nil =>
+      dsimp [checkTransition, ValidTransition]
+      apply invariant_sound
+    | cons hd' t =>
+      dsimp [checkTransition, ValidTransition]
+      intro h
+      rw [Bool.and_eq_true, Bool.and_eq_true] at h
+      obtain ⟨⟨h_inv, h_trans⟩, h_rest⟩ := h
+      constructor
+      . exact invariant_sound p hd h_inv
+      . constructor
+        . exact transition_sound p hd hd' h_trans
+        . exact ih h_rest
 
 theorem checkTrace_sound (p : Program) (trace : Trace) :
   checkTrace (FSM.build p) trace = true → ValidCounterexample (Nusmv.semantics p) trace := by
