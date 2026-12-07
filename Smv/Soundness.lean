@@ -6,6 +6,10 @@ import Smv.Nusmv
 import Smv.Counterexample
 import Smv.FSM
 
+/--
+  Trace (initial, invariants, transitions)
+-/
+
 theorem evalExpression_sound (exp : Expression) (s : State) :
   FSM.evalExpression exp s = true ↔ Nusmv.evalExpression exp s := by
   induction exp
@@ -158,3 +162,79 @@ theorem checkTrace_sound (p : Program) (trace : Trace) :
   intro h
   rw [Bool.and_eq_true] at h
   exact ⟨initial_sound p trace.head h.1, checkTransition_sound p trace.asPath h.2⟩
+
+/--
+  Specs
+-/
+theorem checkAnyTrace_sound (f : Trace → Bool) (P : Trace → Prop)
+    (hf : ∀ t, f t = true → P t) (ts : List Trace) :
+    checkAnyTrace f ts = true → AnyTrace P ts := by
+  induction ts with
+  | nil =>
+    dsimp [checkAnyTrace, AnyTrace]
+    trivial
+  | cons tr rest ih =>
+    dsimp [checkAnyTrace, AnyTrace]
+    intro h_or
+    rw [Bool.or_eq_true] at h_or
+    cases h_or with
+    | inl h_t =>
+      have hP : P tr := hf tr h_t
+      left
+      exact hP
+    | inr h_rest =>
+      right
+      exact ih h_rest
+
+theorem checkAllTraces_sound (f : Trace → Bool) (P : Trace → Prop)
+    (hf : ∀ t, f t = true → P t) (ts : List Trace) :
+    checkAllTraces f ts = true → AllTraces P ts := by
+  induction ts with
+  | nil =>
+    dsimp [checkAllTraces, AllTraces]
+    trivial
+  | cons tr rest ih =>
+    dsimp [checkAllTraces, AllTraces]
+    intro h_and
+    rw [Bool.and_eq_true] at h_and
+    have hP : P tr := hf tr h_and.left
+    have hA : AllTraces P rest := ih h_and.right
+    exact ⟨hP, hA⟩
+
+theorem checkSpecFalsifies_sound (spec : CtlExp) (trace : Trace) :
+  checkSpecFalsifies spec trace = true → FalsifiesSpec spec trace := by
+  induction spec generalizing trace with
+  | ctlExp e =>
+    simp [checkSpecFalsifies, checkFalsifiesExp, FalsifiesSpec, FalsifiesExp]
+    rw [← evalExpression_sound, Bool.not_eq_true]
+    exact id
+  | agExp inner ih =>
+    dsimp [checkSpecFalsifies, FalsifiesSpec]
+    exact checkAnyTrace_sound (checkSpecFalsifies inner) (FalsifiesSpec inner) ih trace.suffixes
+  | afExp inner ih =>
+    dsimp [checkSpecFalsifies, FalsifiesSpec]
+    exact checkAllTraces_sound (checkSpecFalsifies inner) (FalsifiesSpec inner) ih trace.suffixes
+
+theorem checkFalsifies_sound (specs : List CtlExp) (trace : Trace) :
+  checkFalsifies specs trace = true → Falsifies specs trace := by
+  induction specs with
+  | nil =>
+    dsimp [checkFalsifies, Falsifies]
+    trivial
+  | cons spec t ih =>
+    dsimp [checkFalsifies, Falsifies]
+    intro h_or
+    rw [Bool.or_eq_true] at h_or
+    cases h_or with
+    | inl h_spec => exact Or.inl (checkSpecFalsifies_sound spec trace h_spec)
+    | inr h_rest => exact Or.inr (ih h_rest)
+
+/--
+  Soundness (complete)
+-/
+theorem checkCounterExample_sound (p : Program) (trace : Trace) (specs : List CtlExp) :
+  checkCounterExample (FSM.build p) specs trace = true → ValidCounterexample (Nusmv.semantics p) specs trace := by
+  dsimp [checkCounterExample, ValidCounterexample]
+  intro h
+  rw [Bool.and_eq_true] at h
+  exact ⟨checkTrace_sound p trace h.1, checkFalsifies_sound specs trace h.2⟩
