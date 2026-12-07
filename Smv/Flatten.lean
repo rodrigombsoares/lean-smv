@@ -19,6 +19,7 @@ def rewriteExpr (preCid : ComplexIdentifier) (paramEnv : ParamEnv) (e : Expressi
       | none => .complexIdentifier (prefixComplexId preCid (.simple id))
   | .complexIdentifier cid =>
       .complexIdentifier (prefixComplexId preCid cid)
+  | .not e => .not (rewriteExpr preCid paramEnv e)
   | .and e1 e2 => .and (rewriteExpr preCid paramEnv e1) (rewriteExpr preCid paramEnv e2)
   | .or e1 e2  => .or  (rewriteExpr preCid paramEnv e1) (rewriteExpr preCid paramEnv e2)
   | .xor e1 e2 => .xor (rewriteExpr preCid paramEnv e1) (rewriteExpr preCid paramEnv e2)

@@ -8,6 +8,7 @@ inductive ComplexIdentifier where
 inductive Expression where
   | bool (b : Bool) : Expression
   | complexIdentifier (cid : ComplexIdentifier) : Expression
+  | not (e : Expression) : Expression
   | and (e1 e2 : Expression) : Expression
   | or (e1 e2 : Expression) : Expression
   | xor (e1 e2 : Expression) : Expression

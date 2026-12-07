@@ -22,7 +22,7 @@ VAR
   bit1 : counter_cell(bit0.carry_out);
   bit2 : counter_cell(bit1.carry_out);
 SPEC
-  AG AF bit2.carry_out
+  AG !bit2.carry_out
 
 MODULE counter_cell(carry_in)
 VAR

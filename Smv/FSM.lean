@@ -9,6 +9,7 @@ def evalExpression (e : Expression) (state : State) : Bool :=
   match e with
   | .bool b => b
   | .complexIdentifier cid => state (evalComplexIdentifier cid)
+  | .not e => !evalExpression e state
   | .and e1 e2 => (evalExpression e1 state) && (evalExpression e2 state)
   | .or e1 e2 => (evalExpression e1 state) || (evalExpression e2 state)
   | .xor e1 e2 =>

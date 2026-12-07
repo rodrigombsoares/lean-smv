@@ -15,6 +15,8 @@ theorem evalExpression_sound (exp : Expression) (s : State) :
   induction exp
   case bool b => trivial
   case complexIdentifier cid => trivial
+  case not e ih =>
+    simp [FSM.evalExpression, Nusmv.evalExpression, ← ih]
   case and e1 e2 e1_ih e2_ih => simp [FSM.evalExpression, Nusmv.evalExpression, e1_ih, e2_ih]
   case or e1 e2 e1_ih e2_ih => simp [FSM.evalExpression, Nusmv.evalExpression, e1_ih, e2_ih]
   case xor e1 e2 e1_ih e2_ih =>

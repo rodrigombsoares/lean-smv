@@ -19,7 +19,7 @@ def threeBitCounter : Program := {
           { identifier := sId "bit1", type := .moduleType { id := "counter_cell", exps := [.complexIdentifier (dot "bit0" "carry_out")] } },
           { identifier := sId "bit2", type := .moduleType { id := "counter_cell", exps := [.complexIdentifier (dot "bit1" "carry_out")] } }
         ],
-        .spec (.agExp (.afExp (.ctlExp (.complexIdentifier (dot "bit2" "carry_out")))))
+        .spec (.agExp (.ctlExp (.not (.complexIdentifier (dot "bit2" "carry_out")))))
       ]
     },
     {
@@ -62,7 +62,7 @@ def expectedFlattened : Program := {
       expectedBit "bit0" (.bool true) ++
       expectedBit "bit1" (.complexIdentifier (dot "bit0" "carry_out")) ++
       expectedBit "bit2" (.complexIdentifier (dot "bit1" "carry_out")) ++
-      [.spec (.agExp (.afExp (.ctlExp (.complexIdentifier (dot "bit2" "carry_out")))))]
+      [.spec (.agExp (.ctlExp (.not (.complexIdentifier (dot "bit2" "carry_out")))))]
   }]
 }
 
