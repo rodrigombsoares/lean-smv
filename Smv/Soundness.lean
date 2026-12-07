@@ -129,9 +129,9 @@ theorem transition_sound (p : Program) (s s' : State) :
   (FSM.build p).transition s s' = true → (Nusmv.semantics p).transition s s' :=
   (build_sound p).transition s s'
 
-theorem checkTransition_sound (p : Program) (trace : Trace) :
-  checkTransition (FSM.build p) trace = true → ValidTransition (Nusmv.semantics p) trace := by
-  induction trace with
+theorem checkTransition_sound (p : Program) (path : List State) :
+  checkTransition (FSM.build p) path = true → ValidTransition (Nusmv.semantics p) path := by
+  induction path with
   | nil => -- simp also closes
     dsimp [checkTransition, ValidTransition]
     intro h
@@ -154,19 +154,7 @@ theorem checkTransition_sound (p : Program) (trace : Trace) :
 
 theorem checkTrace_sound (p : Program) (trace : Trace) :
   checkTrace (FSM.build p) trace = true → ValidTrace (Nusmv.semantics p) trace := by
+  dsimp [checkTrace, ValidTrace]
   intro h
-  unfold ValidTrace
-  cases trace with
-  | nil =>
-    unfold checkTrace at h
-    dsimp at h
-    contradiction
-  | cons s0 tail =>
-    dsimp [checkTrace] at h
-    rw [Bool.and_eq_true] at h
-    cases h with
-    | intro l r =>
-      dsimp
-      constructor
-      . exact initial_sound p s0 l
-      . exact checkTransition_sound p (s0 :: tail) r
+  rw [Bool.and_eq_true] at h
+  exact ⟨initial_sound p trace.head h.1, checkTransition_sound p trace.asPath h.2⟩
