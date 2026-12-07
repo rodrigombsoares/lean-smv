@@ -234,7 +234,7 @@ theorem checkFalsifies_sound (specs : List CtlExp) (trace : Trace) :
 /--
   Soundness (complete)
 -/
-theorem checkCounterExample_sound (p : Program) (trace : Trace) (specs : List CtlExp) :
+theorem checkCounterExample_sound (p : Program) (specs : List CtlExp) (trace : Trace):
   checkCounterExample (FSM.build p) specs trace = true → ValidCounterexample (Nusmv.semantics p) specs trace := by
   dsimp [checkCounterExample, ValidCounterexample]
   intro h
